@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foxtype — Tez yozish maydoni</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <div class="progress-track">
+    <div id="progress-bar" class="progress-bar"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="page-shell" id="app-card">
+    <header class="site-header focus-fade">
+      <div class="brand-wrap">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>fox<span>type</span></h1>
+        </div>
+        <div class="xp-badge" id="xp-badge" title="Yutuqlarni ko'rish">
+          <span id="lvl-text">LVL 1</span>
+          <div class="xp-bar-mini"><div id="xp-fill" class="xp-fill"></div></div>
+        </div>
+        <div class="streak-badge" id="streak-badge" title="Kunlik mashq seriyasi">
+          <span id="streak-text">0 kun</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="pill-group" id="theme-switcher">
+          <button class="pill-btn active" data-theme="fox">Fox</button>
+          <button class="pill-btn" data-theme="crimson">Crimson</button>
+          <button class="pill-btn" data-theme="cyber">Cyber</button>
+          <button class="pill-btn" data-theme="light">Light</button>
+        </div>
+        <button id="badges-btn" class="nav-btn" title="Yutuqlar">Yutuqlar</button>
+        <button id="history-btn" class="nav-btn" title="Oxirgi natijalar tarixi">Tarix</button>
+        <button id="settings-btn" class="nav-btn" title="Sozlamalar">Sozlamalar</button>
+      </div>
+    </header>
+
+    <nav class="mode-dock focus-fade">
+      <div class="dock-group">
+        <button id="punct-btn" class="mini-btn" title="Tinish belgilari">.,!</button>
+        <button id="num-btn" class="mini-btn" title="Raqamlar">123</button>
+        <button id="custom-btn" class="mini-btn" title="O'z matningiz bilan mashq">Matn</button>
+      </div>
+
+      <span class="dock-sep"></span>
+
+      <div class="dock-group" id="lang-modes">
+        <button class="pill-btn active" data-lang="uz">UZ</button>
+        <button class="pill-btn" data-lang="en">EN</button>
+        <button class="pill-btn" data-lang="ru">RU</button>
+        <button class="pill-btn" data-lang="code">CODE</button>
+      </div>
+
+      <span class="dock-sep"></span>
+
+      <div class="dock-group sub-pill" id="test-type">
+        <button class="pill-btn active" data-type="time">Vaqt</button>
+        <button class="pill-btn" data-type="words">So'z</button>
+      </div>
+
+      <div class="dock-group sub-pill" id="time-modes">
+        <button class="pill-btn" data-time="15">15s</button>
+        <button class="pill-btn active" data-time="30">30s</button>
+        <button class="pill-btn" data-time="60">60s</button>
+        <button class="pill-btn" data-time="zen">Zen</button>
+      </div>
+
+      <div class="dock-group sub-pill hidden" id="word-modes">
+        <button class="pill-btn" data-words="10">10</button>
+        <button class="pill-btn active" data-words="25">25</button>
+        <button class="pill-btn" data-words="50">50</button>
+        <button class="pill-btn" data-words="100">100</button>
+      </div>
+
+      <span class="dock-sep"></span>
+
+      <div class="dock-group">
+        <button id="ghost-btn" class="mini-btn" title="Arvoh kursor bilan poyga">Ghost: OFF</button>
+        <button id="sound-btn" class="mini-btn active" title="Ovoz turi">Ovoz: Mech</button>
+        <button id="hardcore-btn" class="mini-btn" title="1 ta xato — o'yin tugaydi">Hardcore: OFF</button>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <div id="game-view">
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label" id="timer-label">Vaqt</span>
+            <span id="timer" class="stat-value">30</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Tezlik (WPM)</span>
+            <span id="wpm" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Aniqlik</span>
+            <span id="accuracy" class="stat-value">100%</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Kombo</span>
+            <span id="combo" class="stat-value">x0</span>
+          </div>
+        </section>
+
+        <section class="typing-area">
+          <div id="words-track" class="words-track">
+            <div id="ghost-caret" class="ghost-caret hidden"></div>
+            <div id="caret" class="smooth-caret"></div>
+            <div id="words" class="words-box"></div>
+          </div>
+        </section>
+
+        <section id="virtual-keyboard" class="keyboard"></section>
+
+        <footer class="bottom-bar focus-fade">
+          <p class="hint" id="hint-text">Yozishni boshlash uchun harf bosing • Qayta: <kbd>Tab</kbd> • So'zni o'chirish: <kbd>Ctrl+⌫</kbd></p>
+          <div class="bottom-actions">
+            <button id="zen-finish-btn" class="mini-btn active hidden">Tugatish (Esc)</button>
+            <button id="restart-btn" class="restart-btn">Qayta boshlash</button>
+          </div>
+        </footer>
+      </div>
+
+      <section id="result-view" class="result-view hidden">
+        <div class="result-header">
+          <div class="header-badges">
+            <span id="new-record-badge" class="record-badge hidden">Yangi rekord!</span>
+            <span id="xp-earned-badge" class="xp-earned-badge">+0 XP</span>
+          </div>
+          <h2 id="rank-title" class="rank-title">Tezkor</h2>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-box primary">
+            <span>Tezlik (WPM)</span>
+            <strong id="final-wpm">0</strong>
+          </div>
+          <div class="result-box">
+            <span>Aniqlik</span>
+            <strong id="final-acc">100%</strong>
+          </div>
+          <div class="result-box">
+            <span>Rekord (WPM)</span>
+            <strong id="final-best">0</strong>
+          </div>
+          <div class="result-box">
+            <span>Max Kombo</span>
+            <strong id="final-combo">x0</strong>
+          </div>
+        </div>
+
+        <div class="result-details">
+          <div class="detail-item">
+            <span>Raw WPM</span>
+            <strong id="detail-raw">0</strong>
+          </div>
+          <div class="detail-item">
+            <span>Harflar (To'g'ri / Xato)</span>
+            <strong id="detail-chars">0 / 0</strong>
+          </div>
+          <div class="detail-item">
+            <span>Rejim</span>
+            <strong id="detail-mode">UZ • 30s</strong>
+          </div>
+        </div>
+
+        <div id="heatmap-box" class="heatmap-box hidden">
+          <span class="heatmap-title">Ko'p xato qilingan harflar:</span>
+          <div id="heatmap-keys" class="heatmap-keys"></div>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="wpm-chart"></canvas>
+        </div>
+
+        <div class="result-actions">
+          <button id="practice-mistakes-btn" class="mini-btn danger-outline share-btn hidden">Xato so'zlarni mashq qilish</button>
+          <button id="share-btn" class="mini-btn active share-btn">Rasm yuklash (PNG)</button>
+          <button id="result-restart" class="restart-btn full">Yana urinish (Tab)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Tarix modali -->
+  <div id="history-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Natijalar tarixi</h3>
+          <p id="history-avg" class="modal-sub">O'rtacha WPM: 0</p>
+        </div>
+        <div class="modal-actions">
+          <button id="clear-history" class="mini-btn">Tozalash</button>
+          <button id="close-history" class="mini-btn active">Yopish</button>
+        </div>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- O'z matningiz modali -->
+  <div id="custom-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>O'z matningiz bilan mashq</h3>
+          <p class="modal-sub">Istalgan matnni kiriting va tezlikni sinang</p>
+        </div>
+        <button id="close-custom" class="mini-btn">Yopish</button>
+      </div>
+      <textarea id="custom-textarea" class="custom-textarea" rows="5" placeholder="Matnni shu yerga joylang..."></textarea>
+      <div class="modal-actions end">
+        <button id="clear-custom" class="mini-btn">Oddiy rejimga qaytish</button>
+        <button id="apply-custom" class="restart-btn">Boshlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yutuqlar modali -->
+  <div id="badges-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Profil va Yutuqlar</h3>
+          <p id="profile-xp-info" class="modal-sub">Daraja 1 • 0 / 200 XP</p>
+        </div>
+        <button id="close-badges" class="mini-btn active">Yopish</button>
+      </div>
+      <div id="badges-grid" class="badges-grid"></div>
+    </div>
+  </div>
+
+  <!-- Sozlamalar (Nastroyka) modali -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Sozlamalar</h3>
+          <p class="modal-sub">Foxtype ko'rinishi va xatti-harakatini moslang</p>
+        </div>
+        <button id="close-settings" class="mini-btn active">Yopish</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Matn o'lchami</strong>
+            <span>Yozish maydonidagi harflar kattaligi</span>
+          </div>
+          <div class="setting-pills" id="set-font-size">
+            <button class="mini-btn" data-val="20">Kichik</button>
+            <button class="mini-btn active" data-val="25">O'rta</button>
+            <button class="mini-btn" data-val="30">Katta</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Kursor uslubi</strong>
+            <span>Faol harf ustidagi kursor shakli</span>
+          </div>
+          <div class="setting-pills" id="set-caret-style">
+            <button class="mini-btn active" data-val="line">Chiziq</button>
+            <button class="mini-btn" data-val="underline">Tagchiziq</button>
+            <button class="mini-btn" data-val="block">Blok</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Silliq kursor</strong>
+            <span>Kursor harfdan harfga yumshoq sirpanadi</span>
+          </div>
+          <button id="set-smooth-caret" class="toggle-btn active">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Virtual klaviatura</strong>
+            <span>Matn ostidagi jonli klaviaturani ko'rsatish</span>
+          </div>
+          <button id="set-show-kb" class="toggle-btn active">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Diqqat rejimi (Focus Mode)</strong>
+            <span>Yozayotganda yuqori menyular xiralashadi</span>
+          </div>
+          <button id="set-focus-mode" class="toggle-btn active">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Xatoda titrash (Shake)</strong>
+            <span>Noto'g'ri harf bosilganda ekran silkinadi</span>
+          </div>
+          <button id="set-shake" class="toggle-btn active">ON</button>
+        </div>
+
+        <div class="setting-row danger-row">
+          <div class="setting-info">
+            <strong>Barcha ma'lumotlarni tozalash</strong>
+            <span>Rekordlar, XP, yutuqlar va tarix o'chiriladi</span>
+          </div>
+          <button id="reset-all-data" class="mini-btn danger-outline">Tozalash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
